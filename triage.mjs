@@ -157,6 +157,17 @@ class HttpError extends Error {
   }
 }
 
+const TIMEOUT_MS = 30_000;
+
+async function fetchWithTimeout(service, fetchImpl, url, init) {
+  try {
+    return await fetchImpl(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  } catch (err) {
+    if (err.name !== "TimeoutError") throw err;
+    throw new Error(`${service} request timed out after ${TIMEOUT_MS / 1000}s`, { cause: err });
+  }
+}
+
 export async function callGemini(apiKey, issue, { fetchImpl = fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   const untrusted = JSON.stringify({
     title: String(issue.title ?? "").slice(0, 300),
@@ -172,7 +183,7 @@ export async function callGemini(apiKey, issue, { fetchImpl = fetch, sleep = (ms
     }),
   };
   for (let attempt = 1; ; attempt++) {
-    const res = await fetchImpl(GEMINI_URL, { ...request, signal: AbortSignal.timeout(30_000) });
+    const res = await fetchWithTimeout("Gemini", fetchImpl, GEMINI_URL, request);
     if (res.ok) {
       const data = await res.json();
       const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("");
@@ -229,7 +240,7 @@ export function validateTriage(raw, secrets = knownSecrets) {
 // ---------- GitHub ----------
 
 async function github(token, method, path, body) {
-  const res = await fetch(`${GITHUB_URL}${path}`, {
+  const res = await fetchWithTimeout(`GitHub ${method} ${path}`, fetch, `${GITHUB_URL}${path}`, {
     method,
     headers: {
       accept: "application/vnd.github+json",
@@ -239,7 +250,6 @@ async function github(token, method, path, body) {
       ...(body && { "content-type": "application/json" }),
     },
     body: body && JSON.stringify(body),
-    signal: AbortSignal.timeout(30_000),
   });
   if (!res.ok) throw new HttpError(`GitHub ${method} ${path}`, res.status);
   return res.json();

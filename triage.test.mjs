@@ -67,6 +67,16 @@ test("Gemini retries 503 and 500 but never 429", async () => {
   assert.equal(calls, 1);
 });
 
+test("a timeout names the service and is not retried", async () => {
+  let calls = 0;
+  const slow = async () => {
+    calls++;
+    throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+  };
+  await assert.rejects(callGemini("k", DEMO_ISSUE, { fetchImpl: slow, sleep: async () => {} }), /Gemini request timed out after 30s/);
+  assert.equal(calls, 1);
+});
+
 test("requireEnv names every missing variable", () => {
   assert.throws(() => requireEnv({ VAULT_ID: "v" }), /ONECLAW_API_KEY, ONECLAW_AGENT_ID/);
 });

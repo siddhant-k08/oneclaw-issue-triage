@@ -30,6 +30,14 @@ In the dashboard at https://1claw.co:
 ### 3. Install and configure
 
 ```bash
+git clone https://github.com/siddhant-k08/oneclaw-issue-triage.git
+```
+
+```bash
+cd oneclaw-issue-triage
+```
+
+```bash
 npm install
 ```
 
@@ -140,6 +148,7 @@ Limits of this design: a hostile issue can still influence which allowed label i
 ### Errors
 
 - Gemini is retried (up to twice) only on HTTP 500 and 503. A 429 stops the run with no retry.
+- Gemini and GitHub requests time out after 30 seconds, with no retry, and the error names the service. If posting a comment times out, check the issue before running `--post` again, because the comment may have arrived.
 - Missing environment variables stop the run before any network request, naming each one.
 - Any skipped issue makes the exit code 1.
 
@@ -150,3 +159,7 @@ Limits of this design: a hostile issue can still influence which allowed label i
 | 1Claw HTTP 402 | Monthly quota used up |
 | `Agent token refresh failed: HTTP 401` | Wrong or rotated agent key, or wrong agent ID |
 | GitHub HTTP 403 or 404 | Token lacks Issues permission on that repository |
+
+## License
+
+[MIT](LICENSE)
