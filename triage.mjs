@@ -15,6 +15,7 @@ const GEMINI_SECRET = "api-keys/gemini";
 const MIN_POLL_MS = 60_000;
 const DEFAULT_STATE = fileURLToPath(new URL("./.triage-state.json", import.meta.url));
 export const ISSUE_TEXT_LIMITS = { title: 300, body: 6000 };
+export const DEFAULT_LIMIT = 5;
 
 export const LABELS = ["bug", "enhancement", "question", "documentation", "needs-triage"];
 export const PRIORITIES = ["low", "medium", "high"];
@@ -392,7 +393,7 @@ export async function run({ argv, env, stateFile = DEFAULT_STATE, now = Date.now
       repo: { type: "string" },
       post: { type: "boolean", default: false },
       demo: { type: "boolean", default: false },
-      limit: { type: "string", default: "5" },
+      limit: { type: "string", default: String(DEFAULT_LIMIT) },
       help: { type: "boolean", default: false },
     },
   });

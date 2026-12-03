@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { validateTriage, callGemini, requireEnv, mask, run, isFreshIssue, parseLimit, commentBody, loadState, DEMO_ISSUE } from "./triage.mjs";
+import { validateTriage, callGemini, requireEnv, mask, run, isFreshIssue, parseLimit, commentBody, loadState, DEFAULT_LIMIT, DEMO_ISSUE } from "./triage.mjs";
 
 const good = {
   label: "bug",
@@ -110,6 +110,10 @@ test("loadState falls back for malformed state fields", () => {
   writeFileSync(file, JSON.stringify({ lastPollAt: "yesterday", posted: [] }));
   assert.deepEqual(loadState(file), { lastPollAt: 0, posted: {} });
   rmSync(file);
+});
+
+test("keeps the documented default issue limit", () => {
+  assert.equal(DEFAULT_LIMIT, 5);
 });
 
 // End to end, with the real SDK and a fake network.
