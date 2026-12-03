@@ -14,6 +14,7 @@ const GITHUB_SECRET = "api-keys/github";
 const GEMINI_SECRET = "api-keys/gemini";
 const MIN_POLL_MS = 60_000;
 const DEFAULT_STATE = fileURLToPath(new URL("./.triage-state.json", import.meta.url));
+export const ISSUE_TEXT_LIMITS = { title: 300, body: 6000 };
 
 export const LABELS = ["bug", "enhancement", "question", "documentation", "needs-triage"];
 export const PRIORITIES = ["low", "medium", "high"];
@@ -170,8 +171,8 @@ async function fetchWithTimeout(service, fetchImpl, url, init) {
 
 export async function callGemini(apiKey, issue, { fetchImpl = fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   const untrusted = JSON.stringify({
-    title: String(issue.title ?? "").slice(0, 300),
-    body: String(issue.body ?? "").slice(0, 6000),
+    title: String(issue.title ?? "").slice(0, ISSUE_TEXT_LIMITS.title),
+    body: String(issue.body ?? "").slice(0, ISSUE_TEXT_LIMITS.body),
   });
   const request = {
     method: "POST",
