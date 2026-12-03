@@ -2,3 +2,4 @@
 node_modules/
 .triage-state.json
 .claude/
+llms-full.txt
