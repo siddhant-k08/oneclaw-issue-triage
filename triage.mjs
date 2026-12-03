@@ -256,7 +256,7 @@ async function github(token, method, path, body) {
   return res.json();
 }
 
-const commentBody = (reply) => `${reply}\n\n_Automated draft from triage.mjs. A maintainer will follow up._`;
+export const commentBody = (reply) => `${reply}\n\n_Automated draft from triage.mjs. A maintainer will follow up._`;
 
 export function isFreshIssue(issue, done) {
   const labels = Array.isArray(issue.labels) ? issue.labels : [];
