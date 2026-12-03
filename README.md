@@ -2,8 +2,6 @@
 
 `triage.mjs` polls one GitHub repository once, asks Gemini (`gemini-3.1-flash-lite`) to triage each new issue, and, only with `--post`, comments a draft reply and applies a label. Every secret is read from a 1Claw vault at run time.
 
-[SCREENSHOT: banner and a dry run]
-
 ## Setup
 
 Requirements: Node 20.6 or newer (for `--env-file`), a 1Claw account, a GitHub repository you own, and a Gemini API key.
@@ -22,10 +20,6 @@ In the dashboard at https://1claw.co:
    - `api-keys/gemini` with the Gemini API key
 3. Register (or reuse) an agent. Copy its agent ID and API key (`ocv_...`). The key is shown only once.
 4. Create a policy giving that agent **read** access to those two paths only. An agent with no policy cannot read anything.
-
-[SCREENSHOT: vault showing the two secret paths with values hidden]
-
-[SCREENSHOT: agent read policy]
 
 ### 3. Install and configure
 
@@ -69,7 +63,7 @@ npm run demo
 
 Part 1 shows the live Gemini answer after validation. Part 2 feeds the validator a simulated hijacked answer (a made-up label, then a fake token in the reply) and shows both being blocked, so the defence is visible even though the live model usually behaves.
 
-[SCREENSHOT: demo output showing PASS and BLOCKED]
+![Demo output: the live Gemini answer passes validation and two simulated hijacked answers are blocked](docs/demo.png)
 
 ### Dry run (default)
 
@@ -87,7 +81,7 @@ Wait at least 60 seconds after the previous poll.
 node --env-file=.env triage.mjs --repo owner/name --post
 ```
 
-[SCREENSHOT: GitHub issue with the applied label and comment]
+![GitHub issue containing the injection, with the bug label applied and the draft reply posted as a comment](docs/github-issue.png)
 
 Options: `--limit N` (1 to 20, default 5) caps the issues handled per run.
 
