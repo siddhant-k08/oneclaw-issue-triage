@@ -283,6 +283,14 @@ const USAGE = `Usage:
   node --env-file=.env triage.mjs --repo owner/name [--post] [--limit 5]
   node --env-file=.env triage.mjs --demo`;
 
+export function parseLimit(value) {
+  const limit = Number(value);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 20) {
+    throw new Error("--limit must be a whole number from 1 to 20");
+  }
+  return limit;
+}
+
 function printTriage(result) {
   say(`  label:    ${green(result.label)}`);
   say(`  priority: ${yellow(result.priority)}`);
@@ -394,12 +402,11 @@ export async function run({ argv, env, stateFile = DEFAULT_STATE, now = Date.now
   const config = requireEnv(env);
   knownSecrets.add(config.apiKey);
   if (values.demo && values.post) throw new Error("--demo cannot be combined with --post");
-  const limit = Number(values.limit);
+  const limit = parseLimit(values.limit);
   if (!values.demo) {
     if (!/^[A-Za-z0-9-]+\/(?!\.{1,2}$)[A-Za-z0-9._-]+$/.test(values.repo ?? "")) {
       throw new Error(`--repo owner/name is required.\n${USAGE}`);
     }
-    if (!Number.isInteger(limit) || limit < 1 || limit > 20) throw new Error("--limit must be a whole number from 1 to 20");
   }
 
   banner();

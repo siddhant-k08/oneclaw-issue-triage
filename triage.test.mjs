@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { validateTriage, callGemini, requireEnv, mask, run, isFreshIssue, DEMO_ISSUE } from "./triage.mjs";
+import { validateTriage, callGemini, requireEnv, mask, run, isFreshIssue, parseLimit, DEMO_ISSUE } from "./triage.mjs";
 
 const good = {
   label: "bug",
@@ -93,6 +93,12 @@ test("identifies only unhandled unlabeled issues", () => {
   assert.equal(isFreshIssue({ number: 3, labels: [], pull_request: {} }, done), false);
   assert.equal(isFreshIssue({ number: 4, labels: [] }, done), false);
   assert.equal(isFreshIssue({ number: 5 }, done), true);
+});
+
+test("parses the issue limit within its documented range", () => {
+  assert.equal(parseLimit("1"), 1);
+  assert.equal(parseLimit("20"), 20);
+  for (const value of ["0", "21", "2.5", "many"]) assert.throws(() => parseLimit(value), /1 to 20/);
 });
 
 // End to end, with the real SDK and a fake network.
