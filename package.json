@@ -10,7 +10,8 @@
   "scripts": {
     "demo": "node --env-file=.env triage.mjs --demo",
     "triage": "node --env-file=.env triage.mjs",
-    "test": "node --test triage.test.mjs"
+    "test": "node --test triage.test.mjs",
+    "check": "npm test"
   },
   "dependencies": {
     "@1claw/sdk": "0.63.8"
