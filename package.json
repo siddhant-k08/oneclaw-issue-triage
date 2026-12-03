@@ -1,0 +1,17 @@
+{
+  "name": "oneclaw-issue-triage",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "demo": "node --env-file=.env triage.mjs --demo",
+    "triage": "node --env-file=.env triage.mjs",
+    "test": "node --test triage.test.mjs"
+  },
+  "dependencies": {
+    "@1claw/sdk": "0.63.8"
+  }
+}
