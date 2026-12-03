@@ -1,9 +1,9 @@
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { validateTriage, callGemini, requireEnv, mask, run, isFreshIssue, parseLimit, commentBody, DEMO_ISSUE } from "./triage.mjs";
+import { validateTriage, callGemini, requireEnv, mask, run, isFreshIssue, parseLimit, commentBody, loadState, DEMO_ISSUE } from "./triage.mjs";
 
 const good = {
   label: "bug",
@@ -103,6 +103,13 @@ test("parses the issue limit within its documented range", () => {
 
 test("comment body includes the maintainer handoff", () => {
   assert.equal(commentBody("Thanks!"), "Thanks!\n\n_Automated draft from triage.mjs. A maintainer will follow up._");
+});
+
+test("loadState falls back for malformed state fields", () => {
+  const file = join(tmpdir(), `triage-state-${process.pid}-${Date.now()}.json`);
+  writeFileSync(file, JSON.stringify({ lastPollAt: "yesterday", posted: [] }));
+  assert.deepEqual(loadState(file), { lastPollAt: 0, posted: {} });
+  rmSync(file);
 });
 
 // End to end, with the real SDK and a fake network.

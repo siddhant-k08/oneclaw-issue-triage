@@ -265,10 +265,11 @@ export function isFreshIssue(issue, done) {
 
 // ---------- state: remembers the last poll and which issues were posted ----------
 
-function loadState(file) {
+export function loadState(file) {
   try {
     const state = JSON.parse(readFileSync(file, "utf8"));
-    return { lastPollAt: state.lastPollAt ?? 0, posted: state.posted ?? {} };
+    const posted = state.posted && typeof state.posted === "object" && !Array.isArray(state.posted) ? state.posted : {};
+    return { lastPollAt: Number.isFinite(state.lastPollAt) ? state.lastPollAt : 0, posted };
   } catch (err) {
     if (err.code === "ENOENT") return { lastPollAt: 0, posted: {} };
     throw new Error(`Cannot read state file ${file}: ${err.message}`);
