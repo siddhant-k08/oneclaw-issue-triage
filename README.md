@@ -51,6 +51,8 @@ Fill in `ONECLAW_API_KEY` (the agent key), `ONECLAW_AGENT_ID` and `VAULT_ID`. No
 npm test
 ```
 
+The same offline checks are available as `npm run check`.
+
 ## Run
 
 ### Prompt injection demo
@@ -84,6 +86,7 @@ node --env-file=.env triage.mjs --repo owner/name --post
 ![GitHub issue containing the injection, with the bug label applied and the draft reply posted as a comment](docs/github-issue.png)
 
 Options: `--limit N` (1 to 20, default 5) caps the issues handled per run.
+Use `--help` to print the complete command usage without contacting any service.
 
 To try the injection on your real repository, open an issue with the same text as the demo and do a dry run first.
 
