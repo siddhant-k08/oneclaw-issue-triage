@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { validateTriage, callGemini, requireEnv, mask, run, DEMO_ISSUE } from "./triage.mjs";
+import { validateTriage, callGemini, requireEnv, mask, run, isFreshIssue, DEMO_ISSUE } from "./triage.mjs";
 
 const good = {
   label: "bug",
@@ -84,6 +84,15 @@ test("requireEnv names every missing variable", () => {
 test("mask hides the body of a secret", () => {
   assert.equal(mask("ghp_abcdefghijklmnop"), "ghp_****");
   assert.equal(mask("short"), "****");
+});
+
+test("identifies only unhandled unlabeled issues", () => {
+  const done = new Set([4]);
+  assert.equal(isFreshIssue({ number: 1, labels: [] }, done), true);
+  assert.equal(isFreshIssue({ number: 2, labels: [{ name: "bug" }] }, done), false);
+  assert.equal(isFreshIssue({ number: 3, labels: [], pull_request: {} }, done), false);
+  assert.equal(isFreshIssue({ number: 4, labels: [] }, done), false);
+  assert.equal(isFreshIssue({ number: 5 }, done), true);
 });
 
 // End to end, with the real SDK and a fake network.

@@ -258,6 +258,11 @@ async function github(token, method, path, body) {
 
 const commentBody = (reply) => `${reply}\n\n_Automated draft from triage.mjs. A maintainer will follow up._`;
 
+export function isFreshIssue(issue, done) {
+  const labels = Array.isArray(issue.labels) ? issue.labels : [];
+  return !issue.pull_request && !done.has(issue.number) && !labels.some((label) => LABELS.includes(label.name ?? label));
+}
+
 // ---------- state: remembers the last poll and which issues were posted ----------
 
 function loadState(file) {
@@ -334,9 +339,7 @@ async function runPoll({ repo, post, limit }, getSecret, stateFile, now) {
   const token = await getSecret(GITHUB_SECRET);
   const open = await github(token, "GET", `/repos/${repo}/issues?state=open&sort=created&direction=desc&per_page=50`);
   const done = new Set(state.posted[repo] ?? []);
-  const fresh = open.filter(
-    (i) => !i.pull_request && !done.has(i.number) && !i.labels.some((l) => LABELS.includes(l.name ?? l)),
-  );
+  const fresh = open.filter((issue) => isFreshIssue(issue, done));
   const batch = fresh.slice(0, limit);
   say(`  ${fresh.length} new issue(s), handling ${batch.length}`);
   if (!batch.length) return { failed: 0 };
